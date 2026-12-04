@@ -35,7 +35,9 @@
   function message() {
     var c = chosen(), store = $('#store') ? $('#store').value.trim() : '';
     var t = 'السلام عليكم، أرغب في معرفة سعر «' + window.PRODUCT + '»' + (store ? ' لمتجر: ' + store : '') + '.\n\n• الباقة الأساسية';
-    c.forEach(function (k) { t += '\n• ' + F[k].name; });
+    var by = {}, order = [];
+    c.forEach(function (k) { var p = F[k].part; if (!by[p]) { by[p] = []; order.push(p); } by[p].push(F[k].name); });
+    order.forEach(function (p) { t += '\n• ' + p + ': ' + by[p].join('، '); });
     return t;
   }
 
@@ -45,7 +47,9 @@
     var base = document.createElement('li');
     base.innerHTML = '<span>الباقة الأساسية</span>';
     ul.appendChild(base);
+    var lastPart = '';
     c.forEach(function (k) {
+      if (F[k].part !== lastPart) { lastPart = F[k].part; var h = document.createElement('li'); h.className = 'ph'; h.textContent = lastPart; ul.appendChild(h); }
       var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
       s.textContent = F[k].name; b.textContent = 'إزالة'; b.type = 'button';
       b.setAttribute('aria-label', 'إزالة ' + F[k].name);
@@ -58,6 +62,7 @@
     $('#dock').classList.toggle('show', c.length > 0 && !slipSeen);
     var send = $('#send');
     if (send) send.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message());
+    var cp = $('#copy'); if (cp) cp.hidden = c.length < 12;
   }
 
   var slipSeen = false;
@@ -97,5 +102,6 @@
       $$('.sw button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     };
   });
+  if ($('#copy')) $('#copy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(message()) : Promise.reject()).then(function () { say('تم نسخ القائمة، الصقها في المحادثة.'); }, function () { say('تعذّر النسخ.'); }); };
   draw();
 })();
