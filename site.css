@@ -192,5 +192,6 @@ dialog .toast{bottom:20px}
  .choose .wrap,.brand .wrap,.contact .wrap{grid-template-columns:1fr 1fr;gap:64px}
  .contact .wrap{align-items:center}
  dialog .box{grid-template-columns:1.15fr 1fr;padding:22px 36px 36px}
+ dialog .box:not(:has(.pic)){grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
